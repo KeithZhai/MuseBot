@@ -62,13 +62,13 @@ var (
 	ToolsConfInfo = new(ToolsConf)
 
 	// webSearchAgent is the registered web_search agent; webReadAgent holds the
-	// web_read tool added to it when the webrouter provider is selected.
+	// web_read tool added to it when the webrouter or tinyfish provider is selected.
 	webSearchAgent atomic.Pointer[AgentInfo]
 	webReadAgent   atomic.Pointer[AgentInfo]
 )
 
 func InitToolsConf() {
-	flag.StringVar(&ToolsConfInfo.WebSearchProvider, "web_search_provider", "default", "task web search provider: default, parallel, outcrawl, specstream, keenable, sofya, webrouter, or disabled")
+	flag.StringVar(&ToolsConfInfo.WebSearchProvider, "web_search_provider", "default", "task web search provider: default, parallel, outcrawl, specstream, keenable, sofya, webrouter, tinyfish, or disabled")
 	flag.String("allowed_commands", "", "comma-separated executable allowlist")
 	flag.Int("command_timeout_sec", 60, "built-in command timeout in seconds")
 
@@ -309,9 +309,14 @@ func RegisterBuiltinTools() {
 }
 
 // WebReadEnabled reports whether the web_read tool is offered: it reads pages
-// through WebRouter, so it follows WEB_SEARCH_PROVIDER=webrouter.
+// through the selected provider, so it follows WEB_SEARCH_PROVIDER=webrouter
+// or WEB_SEARCH_PROVIDER=tinyfish.
 func WebReadEnabled() bool {
-	return strings.ToLower(strings.TrimSpace(ToolsConfInfo.WebSearchProvider)) == "webrouter"
+	switch strings.ToLower(strings.TrimSpace(ToolsConfInfo.WebSearchProvider)) {
+	case "webrouter", "tinyfish":
+		return true
+	}
+	return false
 }
 
 // AgentTools returns the tools an agent runs with. The web_search agent also

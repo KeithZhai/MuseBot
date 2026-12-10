@@ -459,7 +459,19 @@ used, and WebRouter tries the next keyless backend when one fails. The page
 comes back as markdown, capped at 20,000 characters. Local and private addresses
 are refused before the command runs. The page URL is sent to the backend
 WebRouter picks. If every backend fails, the error is returned to the task, which
-keeps the search snippets. Other providers do not offer `web_read`.
+keeps the search snippets.
+
+To use [TinyFish](https://docs.tinyfish.ai/tinysearch/api/search) instead, set
+`WEB_SEARCH_PROVIDER=tinyfish` (or `-web_search_provider=tinyfish`) and put your
+key in `TINYFISH_API_KEY`. The task agent receives titles, source URLs and
+snippets in the same result format. With `tinyfish` selected, the web research
+agent also gets `web_read`, which reads one public http(s) page through
+[TinyFish Fetch](https://docs.tinyfish.ai/tinyfetch/api/fetch) with the same key.
+The page comes back as markdown, capped at 20,000 characters, including pages
+that need JavaScript. Local and private addresses are refused before
+the request is sent. Search queries and page URLs are sent to TinyFish. A missing
+key or an API error is returned to the task without switching providers. Other
+providers do not offer `web_read`.
 
 Use `default` to retain DuckDuckGo/Bing, or `disabled` to block built-in web
 search. Custom MCP servers and their tool settings are separate. Each `/task`

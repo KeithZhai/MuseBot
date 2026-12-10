@@ -34,7 +34,7 @@ func TestApplyParsedToolsFlags(t *testing.T) {
 func TestWebSearchProviderConfiguration(t *testing.T) {
 	previous := ToolsConfInfo
 	t.Cleanup(func() { ToolsConfInfo = previous })
-	for _, provider := range []string{"", "default", "parallel", "outcrawl", "specstream", "keenable", "sofya", "webrouter", "disabled"} {
+	for _, provider := range []string{"", "default", "parallel", "outcrawl", "specstream", "keenable", "sofya", "webrouter", "tinyfish", "disabled"} {
 		ToolsConfInfo = &ToolsConf{WebSearchProvider: provider}
 		t.Setenv("WEB_SEARCH_PROVIDER", "")
 		EnvToolsConf()
@@ -196,6 +196,10 @@ func TestWebReadToolFollowsWebRouterProvider(t *testing.T) {
 	if got := names(merged); len(got) != 2 || got[0] != BuiltinWebSearchTool || got[1] != BuiltinWebReadTool ||
 		len(merged.DeepseekTool) != 2 || len(merged.VolTool) != 2 || len(merged.GeminiTools) != 2 {
 		t.Fatalf("webrouter search agent tools = %v", got)
+	}
+	ToolsConfInfo = &ToolsConf{WebSearchProvider: "tinyfish"}
+	if got := names(AgentTools(searchAgent)); len(got) != 2 || got[1] != BuiltinWebReadTool {
+		t.Fatalf("tinyfish search agent tools = %v", got)
 	}
 	if len(searchAgent.OpenAITools) != 1 {
 		t.Fatal("AgentTools changed the registered agent")

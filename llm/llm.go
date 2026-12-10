@@ -572,6 +572,8 @@ func (l *LLM) ExecMcpReq(ctx context.Context, funcName string, property map[stri
 			return utils.SofyaWebSearch(ctx, query)
 		case "webrouter":
 			return utils.WebRouterWebSearch(ctx, query)
+		case "tinyfish":
+			return utils.TinyFishWebSearch(ctx, query)
 		case "disabled":
 			return "", errors.New("web search is disabled")
 		default:
@@ -580,9 +582,12 @@ func (l *LLM) ExecMcpReq(ctx context.Context, funcName string, property map[stri
 	}
 	if funcName == conf.BuiltinWebReadTool {
 		if !conf.WebReadEnabled() {
-			return "", errors.New("web_read needs the webrouter web search provider")
+			return "", errors.New("web_read needs the webrouter or tinyfish web search provider")
 		}
 		pageURL, _ := property["url"].(string)
+		if strings.EqualFold(strings.TrimSpace(conf.ToolsConfInfo.WebSearchProvider), "tinyfish") {
+			return utils.TinyFishReadPage(ctx, pageURL)
+		}
 		return utils.WebRouterReadPage(ctx, pageURL)
 	}
 	if funcName == conf.BuiltinConfigTool {

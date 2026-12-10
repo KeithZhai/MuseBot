@@ -163,7 +163,7 @@ func TestWebReadNeedsWebRouterProvider(t *testing.T) {
 	for _, provider := range []string{"", "default", "parallel", "sofya", "disabled"} {
 		conf.ToolsConfInfo.WebSearchProvider = provider
 		state, err := runReadTool(context.Background(), searchTaskAgent(newSearchTask()), "https://example.com/article")
-		if err != nil || !strings.Contains(state.Results[0].Content, "needs the webrouter web search provider") {
+		if err != nil || !strings.Contains(state.Results[0].Content, "needs the webrouter or tinyfish web search provider") {
 			t.Fatalf("provider %q ran web_read: %v %+v", provider, err, state.Results)
 		}
 	}
