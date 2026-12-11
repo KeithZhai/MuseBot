@@ -18,6 +18,7 @@ const (
 	tinyFishSearchURL    = "https://api.search.tinyfish.ai"
 	tinyFishFetchURL     = "https://api.fetch.tinyfish.ai"
 	tinyFishUserAgent    = "MuseBot/TinyFish"
+	tinyFishClientName   = "musebot" // X-TF-Client-Name, so TinyFish can attribute the traffic
 	tinyFishReadMaxBytes = 4 * 1024 * 1024
 )
 
@@ -105,6 +106,7 @@ func tinyFishAPIKey() (string, error) {
 
 func doTinyFishRequest(request *http.Request, apiKey string, limit int, method string) ([]byte, error) {
 	request.Header.Set("X-API-Key", apiKey)
+	request.Header.Set("X-TF-Client-Name", tinyFishClientName)
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("User-Agent", tinyFishUserAgent)
 

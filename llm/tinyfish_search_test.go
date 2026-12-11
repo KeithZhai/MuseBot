@@ -43,7 +43,7 @@ func mockTinyFish(t *testing.T, search func(http.ResponseWriter, url.Values), fe
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
 		}
 		if r.UserAgent() != "MuseBot/TinyFish" || r.Header.Get("X-API-Key") != "tinyfish-test-key" ||
-			r.Header.Get("Authorization") != "" {
+			r.Header.Get("X-TF-Client-Name") != "musebot" || r.Header.Get("Authorization") != "" {
 			t.Errorf("unexpected caller identity or authentication headers")
 		}
 		copy := r.Clone(r.Context())
